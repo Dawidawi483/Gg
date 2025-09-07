@@ -1,0 +1,45 @@
+--// Services
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local playerGui = player:WaitForChild("PlayerGui")
+
+--// GUI Creation
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BaseTPGui"
+screenGui.Parent = playerGui
+
+local tpButton = Instance.new("TextButton")
+tpButton.Size = UDim2.new(0, 150, 0, 50)
+tpButton.Position = UDim2.new(0.5, -75, 0.1, 0) -- Top center
+tpButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+tpButton.Text = "TP to My Base"
+tpButton.TextColor3 = Color3.new(1,1,1)
+tpButton.TextScaled = true
+tpButton.Parent = screenGui
+
+--// Teleport Function
+local function teleportToBase()
+    -- Find the model in workspace that matches your name
+    local myBase
+    for _, model in ipairs(workspace:GetChildren()) do
+        if model:IsA("Model") and model.Name:lower():find(player.Name:lower()) then
+            myBase = model
+            break
+        end
+    end
+
+    if myBase then
+        local primary = myBase.PrimaryPart or myBase:FindFirstChildWhichIsA("BasePart")
+        if primary then
+            character:SetPrimaryPartCFrame(primary.CFrame + Vector3.new(0,5,0))
+        else
+            warn("Base model found, but no part to teleport to!")
+        end
+    else
+        warn("No base found for you in workspace!")
+    end
+end
+
+--// Button Click
+tpButton.MouseButton1Click:Connect(teleportToBase)
